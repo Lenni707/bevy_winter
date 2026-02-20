@@ -2,6 +2,8 @@ use bevy::prelude::*;
 use bevy::window::{CursorGrabMode, PrimaryWindow};
 use std::f32::consts::FRAC_PI_2;
 use bevy::core_pipeline::bloom::Bloom;
+use bevy_sky_gradient::prelude::*;
+use bevy::render::view::RenderLayers;
 
 use crate::noise::NoiseGenerators;
 use crate::chunks::get_height;
@@ -44,6 +46,9 @@ impl Plugin for PlayerPlugin {
     }
 }
 
+#[derive(Component)]
+pub struct PlayerCamera;
+
 fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
@@ -52,12 +57,15 @@ fn spawn_camera(mut commands: Commands) {
         DistanceFog {
                 color: Color::srgb(0.8, 0.9, 1.0),
                 falloff: FogFalloff::Linear {
-                    start: (RENDER_DISTANCE as f32) * CHUNK_SIZE as f32,
+                    start: (RENDER_DISTANCE as f32 - 1.0) * CHUNK_SIZE as f32,
                     end: (RENDER_DISTANCE as f32 + 10.0) * CHUNK_SIZE as f32,
                 },
                 ..default()
         },
+        SkyboxMagnetTag,
+        PlayerCamera,
         Transform::from_xyz(0.0, 1.5, 5.0),
+        RenderLayers::layer(0)
     ));
     
 }
@@ -240,11 +248,11 @@ fn move_snowballs(
 
 fn handle_input(
     mouse: Res<ButtonInput<MouseButton>>,
-    mut camera_query: Query<&mut Transform, (With<Camera3d>, Without<SledEntity>)>,
+    mut camera_query: Query<&mut Transform, (With<PlayerCamera>, Without<SledEntity>)>,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut cam_state_query: Query<&mut FlyCamera, With<Camera3d>>,
+    mut cam_state_query: Query<&mut FlyCamera, With<PlayerCamera>>,
     sled_entity_query: Query<Entity, With<SledEntity>>,
     sled: Res<Sled>,
 ) {
@@ -326,8 +334,8 @@ pub struct SledMotion {
 fn sledding_system(
     time: Res<Time>,
     noise: Res<NoiseGenerators>,
-    mut cam_q: Query<(&mut Transform, &mut FlyCamera), (With<Camera3d>, Without<SledEntity>)>,
-    mut sled_q: Query<(&mut Transform, &mut SledMotion), (With<SledEntity>, Without<Camera3d>)>,
+    mut cam_q: Query<(&mut Transform, &mut FlyCamera), (With<PlayerCamera>, Without<SledEntity>)>,
+    mut sled_q: Query<(&mut Transform, &mut SledMotion), (With<SledEntity>, Without<PlayerCamera>)>,
 ) {
     let Ok((mut cam_t, mut cam_state)) = cam_q.single_mut() else { return };
 
@@ -343,7 +351,7 @@ fn sledding_system(
 
     let dt = time.delta_secs();
 
-    let gravity = Vec3::new(0.0, -10.0, 0.0); // match your "walking gravity" feel
+    let gravity = Vec3::new(0.0, -12.0, 0.0);
     let wx = sled_t.translation.x as f64;
     let wz = sled_t.translation.z as f64;
 
@@ -351,7 +359,7 @@ fn sledding_system(
     let accel = acceleration_on_slope(normal, gravity);
 
     // optional damping so it doesn't accelerate forever
-    let damping = 0.98_f32;
+    let damping = 0.999_f32;
     motion.velocity *= damping;
 
     motion.velocity += accel * dt;

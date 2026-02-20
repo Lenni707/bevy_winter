@@ -4,6 +4,7 @@ use rand::Rng;
 
 use crate::chunks::*;
 use crate::noise::NoiseGenerators;
+use crate::player::PlayerCamera;
 
 pub const CHUNK_SIZE: usize = 32;
 pub const VERTEX_SPACING: f32 = 3.0; // wie viele verticies in einem chunk sind
@@ -37,7 +38,7 @@ impl Plugin for WorldGenPlugin {
 pub fn chunk_system(
     mut commands: Commands,
     mut loaded: ResMut<LoadedChunks>,
-    player_query: Query<&GlobalTransform, With<Camera3d>>,
+    player_query: Query<&GlobalTransform, With<PlayerCamera>>,
     tree_model: Res<TreeModel>, 
     candy_cane: Res<CandyCane>,
     noise: Res<NoiseGenerators>,

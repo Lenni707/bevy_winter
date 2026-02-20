@@ -1,10 +1,21 @@
 use bevy::prelude::*;
+use bevy_sky_gradient::prelude::*;
+use bevy::render::view::RenderLayers;
 use bevy::pbr::wireframe::{WireframeConfig, WireframePlugin};
 
 pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
+        // skyplugin
+        app.add_plugins(
+            SkyPlugin::builder_all_features()
+                .set_sky_settings(SkySettings {
+                    skybox_gradient_render_layer: RenderLayers::layer(31),
+                    ..default()
+                })
+                .build()
+        );
         app.add_systems(Startup, setup_lighting); // , spawn_ground
         // Wireframes
         app.add_systems(Update, toggle_wireframe);
@@ -17,6 +28,7 @@ impl Plugin for WorldPlugin {
 fn setup_lighting(mut commands: Commands) {
     commands.spawn((
         DirectionalLight {
+            color: Color::srgb(0.9, 0.9, 1.0),
             illuminance: 10000.0,
             shadows_enabled: true,
             ..default()

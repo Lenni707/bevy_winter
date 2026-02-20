@@ -4,6 +4,7 @@ use noise::NoiseFn;
 use crate::chunks::*;
 use crate::world_gen::*;
 use crate::noise::NoiseGenerators;
+use crate::player::PlayerCamera;
 
 // Component for HUD Text
 #[derive(Component)]
@@ -74,7 +75,7 @@ pub fn detect_biome(x: f32, z: f32, noise: &NoiseGenerators) -> Biome {
 
 fn update_hud(
     fps: Res<FpsCounter>,
-    camera_query: Query<&GlobalTransform, With<Camera3d>>,
+    camera_query: Query<&GlobalTransform, With<PlayerCamera>>,
     noise: Res<NoiseGenerators>,
     mut query: Query<&mut Text, With<HudText>>,
 ) {
