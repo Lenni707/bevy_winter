@@ -11,12 +11,12 @@ impl Plugin for WorldPlugin {
         app.add_plugins(
             SkyPlugin::builder_all_features()
                 .set_sky_settings(SkySettings {
-                    skybox_gradient_render_layer: RenderLayers::layer(20),
+                    skybox_gradient_render_layer: RenderLayers::layer(19),
                     ..default()
                 })
                 .build()
         );
-        app.add_systems(Startup, setup_lighting); // , spawn_ground
+        // app.add_systems(Startup, setup_lighting); // , spawn_ground
         // Wireframes
         app.add_systems(Update, toggle_wireframe);
         app.add_plugins(WireframePlugin::default());
