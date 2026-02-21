@@ -59,7 +59,7 @@ fn update_fps(time: Res<Time>, mut fps: ResMut<FpsCounter>) {
     }
 }
 
-// --- SIMPLE biome detection (same rules as terrain) ---
+// detect biome based on noise
 pub fn detect_biome(x: f32, z: f32, noise: &NoiseGenerators) -> Biome {
     let bx: f64 = x as f64 * BIOME_FREQ;
     let bz: f64 = z as f64 * BIOME_FREQ;
