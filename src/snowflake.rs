@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use rand::{Rng, thread_rng};
 use std::f32::consts::TAU;
 use bevy::pbr::NotShadowCaster;
+use crate::player::PlayerCamera;
 
 const SNOW_RADIUS: f32 = 40.0;
 const SNOW_PER_SECOND: f32 = 2400.0;
@@ -53,7 +54,7 @@ fn setup_assets(
 fn spawn_snowflakes(
     mut commands: Commands,
     assets: Res<SnowflakeAssets>,
-    camera_query: Query<&GlobalTransform, With<Camera3d>>,
+    camera_query: Query<&GlobalTransform, With<PlayerCamera>>,
     time: Res<Time>,
 ) {
     let Ok(cam_transform) = camera_query.single() else { return };
@@ -92,7 +93,7 @@ fn spawn_snowflakes(
 fn update_snowflakes(
     mut commands: Commands,
     time: Res<Time>,
-    camera_query: Query<&GlobalTransform, With<Camera3d>>,
+    camera_query: Query<&GlobalTransform, With<PlayerCamera>>,
     mut query: Query<(Entity, &mut Transform, &Snowflake)>,
     noise: Res<NoiseGenerators>,
 ) {

@@ -25,7 +25,7 @@ impl Plugin for WorldPlugin {
     }
 }
 
-fn setup_lighting(mut commands: Commands) {
+fn setup_lighting(mut commands: Commands) { 
     commands.spawn((
         DirectionalLight {
             color: Color::srgb(0.9, 0.9, 1.0),
